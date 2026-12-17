@@ -3,7 +3,7 @@
 
 ## Supabase
 1. Выполнить `schema.sql` в SQL Editor.
-2. Добавить почты участников в `allowed_emails`, номинантов в `nominees` (category_id = номер в `app/categories.js`).
+2. Почты участников и номинантов добавляй в кабинете.
 3. В Authentication оставить включённым Confirm email и указать Site URL (адрес на Vercel).
 4. Скопировать `.env.example` в `.env.local` и вписать URL и anon-ключ. Те же две переменные добавить в Vercel.
 

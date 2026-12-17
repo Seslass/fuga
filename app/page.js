@@ -1,18 +1,17 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { createClient } from '@supabase/supabase-js';
-import { CATS } from './categories';
+import { db, read } from './lib';
+import Extras from './Extras';
 import Intro from './Intro';
 import Effects, { burst } from './effects';
-
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-const db = url && key ? createClient(url, key) : null;
 
 export default function Home() {
   const [user, setUser] = useState(null), [votes, setVotes] = useState({});
   const [cat, setCat] = useState(null), [list, setList] = useState([]);
   const [msg, setMsg] = useState(''), [toast, setToast] = useState('');
   const ballot = useRef(), auth = useRef();
+  const [cats, setCats] = useState([]), [settings, setSettings] = useState({ voting_open: true });
+  useEffect(() => { Promise.all([read('categories'), read('settings')]).then(([c, s]) => { setCats([...c].sort((a, b) => a.position - b.position)); setSettings(s[0]); }).catch(() => setToast('Не удалось загрузить сайт. Обнови страницу.')); }, []);
 
   useEffect(() => {
     if (!db) { try { setVotes(JSON.parse(localStorage.fuga || '{}')); } catch {} return; }
@@ -31,21 +30,19 @@ export default function Home() {
 
   async function open(c) {
     if (db && !user) return auth.current.showModal();
-    let items = ['A', 'B', 'C'].map((l, i) => ({ id: c[0] * 10 + i, name: 'Номинант ' + l }));
-    if (db) {
-      const { data, error } = await db.from('nominees').select('id,name,image_url').eq('category_id', c[0]).order('name');
-      if (error) return setToast('Номинанты не загрузились. Попробуй ещё раз.');
-      items = data;
-    }
+    let items;
+    try { items = (await read('nominees')).filter(n => n.category_id === c.id); }
+    catch { return setToast('Номинанты не загрузились. Попробуй ещё раз.'); }
     setCat(c); setList(items); ballot.current.showModal();
   }
   async function vote(id, e) {
     const { clientX: x, clientY: y } = e;
+    if (!settings.voting_open) return ballot.current.close(), setToast('Голосование закрыто');
     if (db) {
-      const { error } = await db.from('votes').upsert({ user_id: user.id, category_id: cat[0], nominee_id: id });
+      const { error } = await db.from('votes').upsert({ user_id: user.id, category_id: cat.id, nominee_id: id });
       if (error) return ballot.current.close(), setToast('Голос не принят. Проверь, есть ли твоя почта в списке участников.');
     }
-    const next = { ...votes, [cat[0]]: id };
+    const next = { ...votes, [cat.id]: id };
     setVotes(next);
     if (!db) try { localStorage.fuga = JSON.stringify(next); } catch {}
     setToast('Голос принят'); burst(x, y);
@@ -64,23 +61,25 @@ export default function Home() {
     <Effects />
     <header><a href="#top"><img src="/assets/logo.webp" alt="ФУГА 2026" /></a><nav><a href="#about">О премии</a><a href="#vote">Голосование</a><button onClick={authClick}>{user ? 'Выйти' : 'Войти'}</button></nav></header>
     <main>
-      <Intro />
+      {settings.news && <p className="news">{settings.news}</p>}
+      <Intro settings={settings} />
       <section id="vote">
         <h2>Номинации</h2>
-        <p id="progress" aria-live="polite">Ты проголосовал в {Object.keys(votes).length} из {CATS.length} номинаций{db ? '' : ' (демо-режим)'}</p>
-        <div id="grid">{CATS.map((c, i) => <button key={c[0]} className={'poster' + (i ? '' : ' boss') + (votes[c[0]] ? ' done' : '')} onClick={() => open(c)}>
+        <p id="progress" aria-live="polite">Ты проголосовал в {Object.keys(votes).length} из {cats.length} номинаций{db ? '' : ' (демо-режим)'}</p>
+        <div id="grid">{cats.map((c, i) => <button key={c.id} className={'poster' + (i ? '' : ' boss') + (votes[c.id] ? ' done' : '')} onClick={() => open(c)}>
           <span className="fan">{[0, 1, 2].map(n => <i key={n} style={{ filter: `hue-rotate(${(i * 47 + n * 90) % 360}deg)` }} />)}</span>
-          <b>{c[1]}</b><span className="desc">{c[2]}</span><em>{votes[c[0]] ? '✓ Голос принят' : 'Смотреть номинантов'}</em></button>)}</div>
+          <b>{c.title}</b><span className="desc">{c.about}</span><em>{votes[c.id] ? '✓ Голос принят' : 'Смотреть номинантов'}</em></button>)}</div>
       </section>
+      <Extras />
     </main>
-    <footer><img className="px" src="/assets/fish.webp" alt="" />ФУГА 2026, сделано в Фублерне</footer>
+    <footer><img className="px" src="/assets/fish.webp" alt="" />ФУГА 2026, сделано в Фублерне · <a href="/admin">кабинет</a></footer>
     <dialog id="ballot" ref={ballot}>
       <button className="x" onClick={() => ballot.current.close()}>✕ Закрыть</button>
-      {cat && <div className="head"><h3>{cat[1]}</h3><p>{cat[2]}</p></div>}
-      <div id="nominees">{list.map((n, i) => <article key={n.id} className={votes[cat?.[0]] === n.id ? 'picked' : ''} style={{ animationDelay: i * 80 + 'ms' }}>
+      {cat && <div className="head"><h3>{cat.title}</h3><p>{cat.about}</p></div>}
+      <div id="nominees">{list.map((n, i) => <article key={n.id} className={votes[cat?.id] === n.id ? 'picked' : ''} style={{ animationDelay: i * 80 + 'ms' }}>
         <div className="photo">{n.image_url ? <img src={n.image_url} alt={n.name} /> : <img className="empty" src="/assets/fish.webp" alt="" style={{ filter: `hue-rotate(${i * 80}deg)` }} />}</div>
         <h4>{n.name}</h4>
-        <button className="btn" onClick={e => vote(n.id, e)}>{votes[cat?.[0]] === n.id ? '✓ Твой выбор' : 'Голосовать'}</button></article>)}
+        <button className="btn" onClick={e => vote(n.id, e)}>{votes[cat?.id] === n.id ? '✓ Твой выбор' : 'Голосовать'}</button></article>)}
         {!list.length && <p>Номинантов скоро добавим.</p>}</div>
     </dialog>
     <dialog ref={auth}>

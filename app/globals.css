@@ -35,3 +35,9 @@ form{display:grid;gap:12px;margin:18px 0}input{font:inherit;padding:12px 18px;bo
 .burst{position:fixed;width:44px;pointer-events:none;z-index:99}footer{text-align:center;padding:60px}footer img{width:70px;display:block;margin:0 auto 10px}
 @media(max-width:720px){nav a{display:none}.title{top:16%}.cup{height:50vh}.stage{align-self:center}.lead{left:5%;right:5%;max-width:none;text-align:center}.boss{background-position:center top 20px;background-size:auto 55%;align-items:center;text-align:center}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}.swim{display:none}}
+.cup.model{width:min(640px,92vw);height:70vh}
+.news{position:fixed;z-index:4;top:80px;left:50%;translate:-50%;width:max-content;max-width:92vw;background:var(--gold);color:var(--abyss);padding:8px 20px;border-radius:30px;font-weight:600}
+.count{display:flex;justify-content:center;gap:4vw;padding-top:80px;text-align:center}.count b{display:block;font-size:clamp(34px,8vw,100px)}
+.play,.info{text-align:center}.fishbtn{border:0;height:300px;display:block;margin:auto}.fishbtn img{width:130px;image-rendering:pixelated;transition:.4s cubic-bezier(.3,2,.5,1)}.play p{margin:20px;font-size:20px}
+.info{max-width:860px;margin:auto}details,.info>p{background:#062a48cc;border-radius:20px;padding:18px 24px;margin:12px 0;text-align:left}summary{cursor:pointer;font:600 17px Unbounded,sans-serif}.info h3{margin-top:50px}
+.admin{max-width:900px;margin:30px auto;padding:30px;border-radius:24px;background:#062a48f2}.admin h2{font-size:40px}.admin h3{margin:36px 0 10px}.admin .row{display:flex;flex-wrap:wrap;margin:8px 0;gap:8px}.row input{flex:1 1 180px}select{font:inherit;padding:10px;border-radius:12px;max-width:100%}
