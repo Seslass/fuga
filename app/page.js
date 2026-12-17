@@ -40,7 +40,7 @@ export default function Home() {
     if (!settings.voting_open) return ballot.current.close(), setToast('Голосование закрыто');
     if (db) {
       const { error } = await db.from('votes').upsert({ user_id: user.id, category_id: cat.id, nominee_id: id });
-      if (error) return ballot.current.close(), setToast('Голос не принят. Проверь, есть ли твоя почта в списке участников.');
+      if (error) return ballot.current.close(), setToast('Голос не принят. Возможно, аккаунт заблокирован.');
     }
     const next = { ...votes, [cat.id]: id };
     setVotes(next);
@@ -50,10 +50,10 @@ export default function Home() {
   async function login(e) {
     e.preventDefault();
     if (!db) return;
-    const form = Object.fromEntries(new FormData(e.target)), up = e.nativeEvent.submitter?.value === 'up';
-    const { error } = await db.auth[up ? 'signUp' : 'signInWithPassword'](form);
-    setMsg(error ? 'Не получилось: ' + error.message : up ? 'Проверь почту и подтверди регистрацию.' : '');
-    if (!error && !up) auth.current.close();
+    const { login: name, password } = Object.fromEntries(new FormData(e.target)), up = e.nativeEvent.submitter?.value === 'up';
+    const { error } = await db.auth[up ? 'signUp' : 'signInWithPassword']({ email: name.trim().toLowerCase() + '@fuga.local', password });
+    setMsg(error ? up ? 'Не получилось. Возможно, логин уже занят.' : 'Неверный логин или пароль.' : '');
+    if (!error) { auth.current.close(); if (up) setToast('Аккаунт создан. Можно голосовать!'); }
   }
   const authClick = () => user ? db.auth.signOut() : db ? auth.current.showModal() : setToast('Вход заработает после подключения Supabase');
 
@@ -85,7 +85,7 @@ export default function Home() {
     <dialog ref={auth}>
       <button className="x" aria-label="Закрыть" onClick={() => auth.current.close()}>✕</button>
       <h3>Вход на премию</h3>
-      <form onSubmit={login}><input name="email" type="email" placeholder="Почта" required /><input name="password" type="password" placeholder="Пароль, от 8 символов" minLength={8} required /><button className="btn" value="in">Войти</button><button className="btn ghost" value="up">Зарегистрироваться</button></form>
+      <form onSubmit={login}><input name="login" placeholder="Логин: латиница, цифры, _" pattern="[A-Za-z0-9_]{3,20}" autoComplete="username" required /><input name="password" type="password" placeholder="Пароль, от 8 символов" minLength={8} required /><button className="btn" value="in">Войти</button><button className="btn ghost" value="up">Зарегистрироваться</button></form>
       <p aria-live="polite">{msg}</p>
     </dialog>
     <div id="toast" role="status" className={toast ? 'on' : ''}>{toast}</div>

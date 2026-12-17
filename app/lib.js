@@ -4,7 +4,7 @@ const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_
 export const db = url && key ? createClient(url, key) : null;
 
 // Без Supabase всё хранится в этом браузере (демо)
-const seed = () => ({ categories: CATS, settings: [{ id: 1, voting_open: true, ends_at: '', news: '', cup_url: '' }], allowed_emails: [],
+const seed = () => ({ categories: CATS, settings: [{ id: 1, voting_open: true, ends_at: '', news: '', cup_url: '' }], profiles: [],
   nominees: CATS.flatMap(c => ['A', 'B', 'C'].map((l, i) => ({ id: c.id * 10 + i, category_id: c.id, name: 'Номинант ' + l, image_url: '' }))) });
 const store = () => { try { return JSON.parse(localStorage.fugaData) || seed(); } catch { return seed(); } };
 const keep = d => { localStorage.fugaData = JSON.stringify(d); };

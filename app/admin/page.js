@@ -4,8 +4,8 @@ import { db, read, save, remove } from '../lib';
 
 function Row({ item, fields, onSave, onDelete }) {
   return <form className="row" onSubmit={e => { e.preventDefault(); onSave({ ...item, ...Object.fromEntries(new FormData(e.target)) }); if (!item.id) e.target.reset(); }}>
-    {fields.map(([name, hint]) => <input key={name} name={name} placeholder={hint} aria-label={hint} defaultValue={item[name] || ''} required={name === 'title' || name === 'name' || name === 'email'} />)}
-    <button>{item.id || item.email ? 'Сохранить' : 'Добавить'}</button>
+    {fields.map(([name, hint]) => <input key={name} name={name} placeholder={hint} aria-label={hint} defaultValue={item[name] || ''} required={name === 'title' || name === 'name'} />)}
+    <button>{item.id ? 'Сохранить' : 'Добавить'}</button>
     {onDelete && <button type="button" onClick={() => confirm('Удалить?') && onDelete()}>Удалить</button>}
   </form>;
 }
@@ -13,13 +13,13 @@ function Row({ item, fields, onSave, onDelete }) {
 export default function Admin() {
   const [ok, setOk] = useState(false), [data, setData] = useState(null), [cat, setCat] = useState(1), [msg, setMsg] = useState('Загрузка…');
   async function load() {
-    const [categories, nominees, settings, emails] = await Promise.all(['categories', 'nominees', 'settings', 'allowed_emails'].map(read));
+    const [categories, nominees, settings, members] = await Promise.all(['categories', 'nominees', 'settings', 'profiles'].map(read));
     const results = db ? (await db.rpc('results')).data || [] : [];
-    setData({ categories: [...categories].sort((a, b) => a.position - b.position), nominees, settings: settings[0], emails, results });
+    setData({ categories: [...categories].sort((a, b) => a.position - b.position), nominees, settings: settings[0], members, results });
     setMsg('');
   }
   useEffect(() => { (async () => {
-    if (db && !(await db.rpc('is_admin')).data) return setMsg('Нет доступа. Войди на главной под почтой из таблицы admins.');
+    if (db && !(await db.rpc('is_admin')).data) return setMsg('Нет доступа. Войди на главной под аккаунтом администратора.');
     setOk(true); await load();
   })().catch(e => setMsg(e.message)); }, []);
   const run = p => p.then(load).then(() => setMsg('Сохранено')).catch(e => setMsg('Ошибка: ' + e.message));
@@ -37,9 +37,9 @@ export default function Admin() {
     <h3>Номинанты выбранной номинации</h3>
     {data.nominees.filter(n => n.category_id === cat).map(n => <Row key={n.id} item={n} fields={[['name', 'Имя'], ['image_url', 'Ссылка на картинку']]} onSave={r => run(save('nominees', r))} onDelete={() => run(remove('nominees', n.id))} />)}
     <Row key={'new' + cat} item={{ category_id: cat }} fields={[['name', 'Имя'], ['image_url', 'Ссылка на картинку']]} onSave={r => run(save('nominees', r))} />
-    <h3>Кто может голосовать</h3>
-    {data.emails.map(m => <p key={m.email}>{m.email} <button onClick={() => run(remove('allowed_emails', m.email, 'email'))}>Убрать</button></p>)}
-    <Row item={{}} fields={[['email', 'Почта участника']]} onSave={r => run(save('allowed_emails', { email: r.email.trim().toLowerCase() }, 'email'))} />
+    <h3>Участники</h3>
+    {data.members.map(m => <p key={m.user_id}>{m.login} <button onClick={() => run(save('profiles', { ...m, approved: !m.approved }, 'user_id'))}>{m.approved ? 'Заблокировать' : 'Разблокировать'}</button></p>)}
+    {!data.members.length && <p>Пока никто не зарегистрировался.</p>}
     <h3>Результаты (видишь только ты)</h3>
     {data.results.length ? data.results.map(r => <p key={r.nominee_id}>{data.categories.find(c => c.id === r.category_id)?.title}: {name(r.nominee_id)}, голосов: {r.total}</p>) : <p>Голосов пока нет или Supabase не подключён.</p>}
   </main>;
