@@ -52,7 +52,7 @@ export default function Home() {
     if (!db) return;
     const { login: name, password } = Object.fromEntries(new FormData(e.target)), up = e.nativeEvent.submitter?.value === 'up';
     const { error } = await db.auth[up ? 'signUp' : 'signInWithPassword']({ email: name.trim().toLowerCase() + '@fuga.local', password });
-    setMsg(error ? up ? 'Не получилось. Возможно, логин уже занят.' : 'Неверный логин или пароль.' : '');
+    setMsg(error ? up ? 'Не получилось: ' + error.message : 'Не вышло войти: ' + error.message : '');
     if (!error) { auth.current.close(); if (up) setToast('Аккаунт создан. Можно голосовать!'); }
   }
   const authClick = () => user ? db.auth.signOut() : db ? auth.current.showModal() : setToast('Вход заработает после подключения Supabase');

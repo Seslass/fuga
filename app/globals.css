@@ -41,3 +41,4 @@ form{display:grid;gap:12px;margin:18px 0}input{font:inherit;padding:12px 18px;bo
 .play,.info{text-align:center}.fishbtn{border:0;height:300px;display:block;margin:auto}.fishbtn img{width:130px;image-rendering:pixelated;transition:.4s cubic-bezier(.3,2,.5,1)}.play p{margin:20px;font-size:20px}
 .info{max-width:860px;margin:auto}details,.info>p{background:#062a48cc;border-radius:20px;padding:18px 24px;margin:12px 0;text-align:left}summary{cursor:pointer;font:600 17px Unbounded,sans-serif}.info h3{margin-top:50px}
 .admin{max-width:900px;margin:30px auto;padding:30px;border-radius:24px;background:#062a48f2}.admin h2{font-size:40px}.admin h3{margin:36px 0 10px}.admin .row{display:flex;flex-wrap:wrap;margin:8px 0;gap:8px}.row input{flex:1 1 180px}select{font:inherit;padding:10px;border-radius:12px;max-width:100%}
+dialog:not(#ballot){padding-top:66px}dialog:not(#ballot) .x{top:14px;right:14px}
