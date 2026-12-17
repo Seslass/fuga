@@ -1,1 +1,0 @@
-{ "name": "fuga-2026", "private": true, "scripts": { "dev": "npx serve@14.2.4 public" } }
