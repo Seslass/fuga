@@ -33,7 +33,7 @@ export default function Home() {
     if (db && !user) return auth.current.showModal();
     let items = ['A', 'B', 'C'].map((l, i) => ({ id: c[0] * 10 + i, name: 'Номинант ' + l }));
     if (db) {
-      const { data, error } = await db.from('nominees').select('id,name').eq('category_id', c[0]).order('name');
+      const { data, error } = await db.from('nominees').select('id,name,image_url').eq('category_id', c[0]).order('name');
       if (error) return setToast('Номинанты не загрузились. Попробуй ещё раз.');
       items = data;
     }
@@ -43,12 +43,12 @@ export default function Home() {
     const { clientX: x, clientY: y } = e;
     if (db) {
       const { error } = await db.from('votes').upsert({ user_id: user.id, category_id: cat[0], nominee_id: id });
-      if (error) return setToast('Голос не принят. Проверь, есть ли твоя почта в списке участников.');
+      if (error) return ballot.current.close(), setToast('Голос не принят. Проверь, есть ли твоя почта в списке участников.');
     }
     const next = { ...votes, [cat[0]]: id };
     setVotes(next);
     if (!db) try { localStorage.fuga = JSON.stringify(next); } catch {}
-    ballot.current.close(); setToast('Голос принят'); burst(x, y);
+    setToast('Голос принят'); burst(x, y);
   }
   async function login(e) {
     e.preventDefault();
@@ -68,15 +68,20 @@ export default function Home() {
       <section id="vote">
         <h2>Номинации</h2>
         <p id="progress" aria-live="polite">Ты проголосовал в {Object.keys(votes).length} из {CATS.length} номинаций{db ? '' : ' (демо-режим)'}</p>
-        <div id="grid">{CATS.map(c => <button key={c[0]} className={c[0] === 1 ? 'card boss' : 'card'} onClick={() => open(c)}>
-          <img src={`/assets/${c[2]}.png`} alt="" /><span><b>{c[1]}</b>{c[3]}<em>{votes[c[0]] ? '✓ Голос принят' : 'Выбрать номинанта'}</em></span></button>)}</div>
+        <div id="grid">{CATS.map((c, i) => <button key={c[0]} className={'poster' + (i ? '' : ' boss') + (votes[c[0]] ? ' done' : '')} onClick={() => open(c)}>
+          <span className="fan">{[0, 1, 2].map(n => <i key={n} style={{ filter: `hue-rotate(${(i * 47 + n * 90) % 360}deg)` }} />)}</span>
+          <b>{c[1]}</b><span className="desc">{c[2]}</span><em>{votes[c[0]] ? '✓ Голос принят' : 'Смотреть номинантов'}</em></button>)}</div>
       </section>
     </main>
     <footer><img className="px" src="/assets/fish.webp" alt="" />ФУГА 2026, сделано в Фублерне</footer>
     <dialog id="ballot" ref={ballot}>
-      <button className="x" aria-label="Закрыть" onClick={() => ballot.current.close()}>✕</button>
-      {cat && <><img id="bIcon" src={`/assets/${cat[2]}.png`} alt="" /><h3>{cat[1]}</h3><p>{cat[3]}</p></>}
-      <div id="nominees">{list.length ? list.map(n => <button key={n.id} aria-pressed={votes[cat?.[0]] === n.id} onClick={e => vote(n.id, e)}>{n.name}</button>) : 'Номинантов скоро добавим.'}</div>
+      <button className="x" onClick={() => ballot.current.close()}>✕ Закрыть</button>
+      {cat && <div className="head"><h3>{cat[1]}</h3><p>{cat[2]}</p></div>}
+      <div id="nominees">{list.map((n, i) => <article key={n.id} className={votes[cat?.[0]] === n.id ? 'picked' : ''} style={{ animationDelay: i * 80 + 'ms' }}>
+        <div className="photo">{n.image_url ? <img src={n.image_url} alt={n.name} /> : <img className="empty" src="/assets/fish.webp" alt="" style={{ filter: `hue-rotate(${i * 80}deg)` }} />}</div>
+        <h4>{n.name}</h4>
+        <button className="btn" onClick={e => vote(n.id, e)}>{votes[cat?.[0]] === n.id ? '✓ Твой выбор' : 'Голосовать'}</button></article>)}
+        {!list.length && <p>Номинантов скоро добавим.</p>}</div>
     </dialog>
     <dialog ref={auth}>
       <button className="x" aria-label="Закрыть" onClick={() => auth.current.close()}>✕</button>

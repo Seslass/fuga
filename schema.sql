@@ -1,6 +1,6 @@
 create table categories(id int primary key);
 insert into categories select generate_series(1,15);
-create table nominees(id bigint generated always as identity primary key, category_id int not null references categories, name text not null, unique(id,category_id));
+create table nominees(id bigint generated always as identity primary key, category_id int not null references categories, name text not null, image_url text, unique(id,category_id));
 create table allowed_emails(email text primary key);
 create table votes(
   user_id uuid references auth.users on delete cascade,
