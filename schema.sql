@@ -62,3 +62,6 @@ create function results() returns table(category_id int, nominee_id bigint, tota
 $$ select category_id,nominee_id,count(*) from votes where is_admin() group by 1,2 order by 1,3 desc $$;
 -- Админ: сначала зарегистрируйся на сайте, потом выполни со своим логином:
 -- update profiles set is_admin=true where login='твой_логин';
+
+create function voter_total() returns bigint language sql security definer set search_path=public as
+$$ select count(distinct user_id) from votes where is_admin() $$;

@@ -42,3 +42,26 @@ form{display:grid;gap:12px;margin:18px 0}input{font:inherit;padding:12px 18px;bo
 .info{max-width:860px;margin:auto}details,.info>p{background:#062a48cc;border-radius:20px;padding:18px 24px;margin:12px 0;text-align:left}summary{cursor:pointer;font:600 17px Unbounded,sans-serif}.info h3{margin-top:50px}
 .admin{max-width:900px;margin:30px auto;padding:30px;border-radius:24px;background:#062a48f2}.admin h2{font-size:40px}.admin h3{margin:36px 0 10px}.admin .row{display:flex;flex-wrap:wrap;margin:8px 0;gap:8px}.row input{flex:1 1 180px}select{font:inherit;padding:10px;border-radius:12px;max-width:100%}
 dialog:not(#ballot){padding-top:66px}dialog:not(#ballot) .x{top:14px;right:14px}
+.title{filter:none}.brand{position:relative;width:100%;filter:drop-shadow(0 25px 30px #062a4899);perspective:1000px}
+.word{position:relative;aspect-ratio:var(--ar);background:center/contain no-repeat}
+.word.gold{animation:land 1.8s cubic-bezier(.2,.9,.2,1) both,hov 6s 1.8s ease-in-out infinite alternate}
+.ice{width:38%;margin:-9% 4% 0 auto;animation:land 1.6s .7s cubic-bezier(.2,.9,.2,1) both,hov 5s 2.3s ease-in-out infinite alternate}
+.word::after{content:"";position:absolute;inset:0;-webkit-mask:var(--img) center/contain no-repeat;mask:var(--img) center/contain no-repeat;background:linear-gradient(105deg,#fff0 38%,#fff 50%,#fff0 62%) 160% 0/300% 100% no-repeat;animation:glint 4.5s 2s infinite}
+@keyframes land{from{opacity:0;transform:translateY(140px) rotateX(70deg) scale(.5);filter:blur(24px) brightness(2.5)}}@keyframes hov{to{transform:translateY(-14px) rotate(-1.2deg)}}@keyframes glint{to{background-position:-60% 0}}
+.bar{position:fixed;top:0;left:0;width:100%;height:4px;z-index:9;background:var(--gold);transform:scaleX(0);transform-origin:0;animation:grow auto linear;animation-timeline:scroll()}@keyframes grow{to{transform:scaleX(1)}}
+.show{position:fixed;inset:0;overflow:hidden;cursor:pointer;display:grid;place-items:center;text-align:center;padding:3vw;background:radial-gradient(70% 60% at 50% 35%,#0d5380,#031a2e)}
+.bossmode{background:radial-gradient(70% 60% at 50% 35%,#6b4a05,#050d18 75%)}
+.slide{position:relative;width:100%;max-width:1200px;animation:land 1s cubic-bezier(.2,.9,.2,1) both;display:flex;flex-direction:column;align-items:center;gap:18px}.slide .brand{width:min(900px,90vw)}
+.timer{font:800 clamp(60px,14vw,200px) Unbounded,sans-serif;text-shadow:0 8px 0 var(--deep)}.tip{opacity:.7;font-size:15px}
+.big{font:800 clamp(100px,26vw,360px)/1 Unbounded,sans-serif;text-shadow:0 10px 0 var(--deep),0 0 80px #ffd34e88}.lead2{font-size:clamp(20px,3vw,36px)}
+.huge{font:800 clamp(36px,8vw,110px)/1.05 Unbounded,sans-serif;text-shadow:0 6px 0 var(--deep),0 0 60px #ffd34e66}
+.trophy{height:42vh;filter:drop-shadow(0 0 60px #ffd34e)}
+.dots::after{content:'';animation:dot 1.4s steps(4) infinite}@keyframes dot{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}.slide h2{font-size:clamp(30px,5vw,64px)}
+.rows{display:grid;gap:14px;width:100%;max-width:1000px}.rowc{display:flex;align-items:center;gap:22px;padding:12px 28px;border:2px solid #ffd34e66;border-radius:26px;background:#062a48e6;text-align:left}
+.rowc.fresh{animation:pop 1s calc(1.8s + var(--i)*1.6s) cubic-bezier(.2,1.4,.4,1) both}@keyframes pop{from{opacity:0;transform:translateX(-120px) scale(.8)}}
+.place{font:800 40px Unbounded,sans-serif;width:70px}.av{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid var(--gold)}.nm{flex:1;font:600 clamp(20px,3vw,34px) Unbounded,sans-serif}.vt{font:800 clamp(28px,4vw,48px) Unbounded,sans-serif}.empty{padding:14px;background:#1a6c9f;image-rendering:pixelated}
+.winph{width:min(340px,60vw);aspect-ratio:4/5;object-fit:cover;border-radius:28px;border:5px solid var(--gold);box-shadow:0 0 120px #ffd34e;animation:land 1.4s .3s both}
+.late,.late2{animation:land 1s 1.2s both}.late2{animation-delay:1.8s}
+.sun{position:fixed;inset:-50%;background:repeating-conic-gradient(#ffd34e44 0 6deg,#0000 6deg 18deg);animation:spin 40s linear infinite;pointer-events:none;mask:radial-gradient(#000,#0000 55%);-webkit-mask:radial-gradient(#000,#0000 55%);z-index:-1}@keyframes spin{to{transform:rotate(360deg)}}
+.flash{position:fixed;inset:0;background:#fff;z-index:20;pointer-events:none;animation:fl 2.5s both}@keyframes fl{0%,30%{opacity:1}100%{opacity:0}}
+.bossmode .winph{width:min(420px,50vw)}.bossmode .trophy{position:fixed;inset:auto auto 0 -3vw;height:80vh;opacity:.5;z-index:-1}

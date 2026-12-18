@@ -58,7 +58,7 @@ export default function Home() {
   const authClick = () => user ? db.auth.signOut() : db ? auth.current.showModal() : setToast('Вход заработает после подключения Supabase');
 
   return <>
-    <Effects />
+    <Effects /><div className="bar" />
     <header><a href="#top"><img src="/assets/logo.webp" alt="ФУГА 2026" /></a><nav><a href="#about">О премии</a><a href="#vote">Голосование</a><button onClick={authClick}>{user ? 'Выйти' : 'Войти'}</button></nav></header>
     <main>
       {settings.news && <p className="news">{settings.news}</p>}

@@ -27,7 +27,7 @@ export default function Admin() {
   const s = data.settings, name = id => data.nominees.find(n => n.id === id)?.name;
   return <main className="admin">
     <a href="/">← На сайт</a><h2>Кабинет</h2>{!db && <p>Демо-режим: изменения видны только в этом браузере.</p>}<p role="status">{msg}</p>
-    <h3>Сайт</h3>
+    <a className="btn" href="/show">Запустить церемонию</a><h3>Сайт</h3>
     <Row key={'s' + JSON.stringify(s)} item={s} fields={[['news', 'Объявление вверху'], ['ends_at', 'Конец голосования: 2026-12-31T20:00'], ['cup_url', 'Ссылка на 3D-модель (.glb)']]} onSave={r => run(save('settings', r))} />
     <button onClick={() => run(save('settings', { ...s, voting_open: !s.voting_open }))}>{s.voting_open ? 'Закрыть голосование' : 'Открыть голосование'}</button>
     <h3>Номинации</h3>

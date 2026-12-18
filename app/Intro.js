@@ -1,9 +1,10 @@
 import Cup from './Cup';
+import Brand from './Brand';
 import { Countdown } from './Extras';
 export default function Intro({ settings }) {
   return <>
     <section className="hero" id="top">
-      <img className="title par" data-d=".35" src="/assets/logo.webp" alt="ФУГА 2026" />
+      <div className="title par" data-d=".35"><Brand /></div>
       <div className="stage"><Cup src={settings.cup_url} /></div>
       {[[12, 70, 26, 0], [68, 44, 38, -9], [80, 30, 31, -20], [30, 52, 45, -30], [55, 90, 22, -4]].map(([top, size, time, delay]) =>
         <img key={top} className="swim" src="/assets/fish.webp" alt="" style={{ top: top + '%', width: size, animationDuration: time + 's', animationDelay: delay + 's' }} />)}
