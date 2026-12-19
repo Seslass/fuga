@@ -66,3 +66,10 @@ $$ select category_id,nominee_id,count(*) from votes where is_admin() group by 1
 create function voter_total() returns bigint language sql security definer set search_path=public as
 $$ select count(distinct user_id) from votes where is_admin() $$;
 create policy v_admin on votes for select to authenticated using (is_admin());
+
+alter table settings add column show_results boolean default false;
+create function winners() returns table(category_id int, name text, image_url text, total bigint) language sql security definer set search_path=public as
+$$ select r.category_id, n.name, n.image_url, r.total from (
+     select category_id, nominee_id, count(*) total, rank() over (partition by category_id order by count(*) desc) rk from votes group by 1,2) r
+   join nominees n on n.id=r.nominee_id
+   where r.rk=1 and (select show_results from settings where id=1) $$;

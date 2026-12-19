@@ -37,7 +37,7 @@ export default function Admin() {
     <a href="/">← На сайт</a><h2>Кабинет</h2>{!db && <p>Демо-режим: изменения видны только в этом браузере.</p>}<p role="status">{msg}</p>
     <a className="btn" href="/show">Запустить церемонию</a><h3>Сайт</h3>
     <Row key={'s' + JSON.stringify(s)} item={s} fields={[['news', 'Объявление вверху'], ['ends_at', 'Конец голосования: 2026-12-31T20:00'], ['cup_url', 'Ссылка на 3D-модель (.glb)']]} onSave={r => run(save('settings', r))} />
-    <button onClick={() => run(save('settings', { ...s, voting_open: !s.voting_open }))}>{s.voting_open ? 'Закрыть голосование' : 'Открыть голосование'}</button>
+    <button onClick={() => run(save('settings', { ...s, voting_open: !s.voting_open }))}>{s.voting_open ? 'Закрыть голосование' : 'Открыть голосование'}</button> <button onClick={() => run(save('settings', { ...s, show_results: !s.show_results }))}>{s.show_results ? 'Скрыть победителей' : 'Показать победителей всем'}</button>
     <h3>Номинации</h3>
     <select value={cat} onChange={e => setCat(+e.target.value)}>{data.categories.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}</select>
     {data.categories.filter(c => c.id === cat).map(c => <Row key={c.id} item={c} fields={[['title', 'Название'], ['about', 'Описание'], ['position', 'Порядок']]} onSave={r => run(save('categories', r))} onDelete={() => run(remove('categories', c.id))} />)}

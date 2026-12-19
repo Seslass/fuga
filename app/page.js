@@ -10,6 +10,8 @@ export default function Home() {
   const [cat, setCat] = useState(null), [list, setList] = useState([]);
   const [msg, setMsg] = useState(''), [toast, setToast] = useState('');
   const ballot = useRef(), auth = useRef();
+  const [winners, setWinners] = useState([]);
+  useEffect(() => { if (db && settings.show_results) db.rpc('winners').then(({ data }) => setWinners(data || [])); }, [settings.show_results]);
   const [cats, setCats] = useState([]), [settings, setSettings] = useState({ voting_open: true });
   useEffect(() => { Promise.all([read('categories'), read('settings')]).then(([c, s]) => { setCats([...c].sort((a, b) => a.position - b.position)); setSettings(s[0]); }).catch(() => setToast('Не удалось загрузить сайт. Обнови страницу.')); }, []);
 
@@ -29,6 +31,7 @@ export default function Home() {
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 3000); return () => clearTimeout(t); }, [toast]);
 
   async function open(c) {
+    if (!settings.voting_open) return setToast('Голосование закрыто');
     if (db && !user) return auth.current.showModal();
     let items;
     try { items = (await read('nominees')).filter(n => n.category_id === c.id); }
@@ -63,9 +66,12 @@ export default function Home() {
     <main>
       {settings.news && <p className="news">{settings.news}</p>}
       <Intro settings={settings} />
+      {settings.show_results && <section id="winners"><h2>Победители</h2>
+        <div id="wgrid">{cats.map((c, i) => { const w = winners.filter(x => x.category_id === c.id); return w.length ? <article key={c.id} className={'wcard' + (i ? '' : ' wboss')}><b>{c.title}</b>
+          {w.map(x => <div key={x.name} className="wone">{x.image_url ? <img src={x.image_url} alt={x.name} /> : <img className="empty" src="/assets/fish.webp" alt="" />}<h4>{x.name}</h4><span>{x.total} голосов</span></div>)}</article> : null; })}</div></section>}
       <section id="vote">
         <h2>Номинации</h2>
-        <p id="progress" aria-live="polite">Ты проголосовал в {Object.keys(votes).length} из {cats.length} номинаций{db ? '' : ' (демо-режим)'}</p>
+        <p id="progress" aria-live="polite">{settings.voting_open ? `Ты проголосовал в ${Object.keys(votes).length} из ${cats.length} номинаций` : 'Голосование завершено. Спасибо всем!'}{db ? '' : ' (демо-режим)'}</p>
         <div id="grid">{cats.map((c, i) => <button key={c.id} className={'poster' + (i ? '' : ' boss') + (votes[c.id] ? ' done' : '')} onClick={() => open(c)}>
           <span className="fan">{[0, 1, 2].map(n => <i key={n} style={{ filter: `hue-rotate(${(i * 47 + n * 90) % 360}deg)` }} />)}</span>
           <b>{c.title}</b><span className="desc">{c.about}</span><em>{votes[c.id] ? '✓ Голос принят' : 'Смотреть номинантов'}</em></button>)}</div>
