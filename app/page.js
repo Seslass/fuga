@@ -10,9 +10,9 @@ export default function Home() {
   const [cat, setCat] = useState(null), [list, setList] = useState([]);
   const [msg, setMsg] = useState(''), [toast, setToast] = useState('');
   const ballot = useRef(), auth = useRef();
+  const [cats, setCats] = useState([]), [settings, setSettings] = useState({ voting_open: true });
   const [winners, setWinners] = useState([]);
   useEffect(() => { if (db && settings.show_results) db.rpc('winners').then(({ data }) => setWinners(data || [])); }, [settings.show_results]);
-  const [cats, setCats] = useState([]), [settings, setSettings] = useState({ voting_open: true });
   useEffect(() => { Promise.all([read('categories'), read('settings')]).then(([c, s]) => { setCats([...c].sort((a, b) => a.position - b.position)); setSettings(s[0]); }).catch(() => setToast('Не удалось загрузить сайт. Обнови страницу.')); }, []);
 
   useEffect(() => {
