@@ -11,11 +11,17 @@ function Row({ item, fields, onSave, onDelete }) {
 }
 
 export default function Admin() {
-  const [ok, setOk] = useState(false), [data, setData] = useState(null), [cat, setCat] = useState(1), [msg, setMsg] = useState('Загрузка…');
+  const [ok, setOk] = useState(false), [data, setData] = useState(null), [cat, setCat] = useState(1), [msg, setMsg] = useState('Загрузка…'), [vc, setVc] = useState(''), [vf, setVf] = useState('');
   async function load() {
     const [categories, nominees, settings, members] = await Promise.all(['categories', 'nominees', 'settings', 'profiles'].map(read));
     const results = db ? (await db.rpc('results')).data || [] : [];
-    setData({ categories: [...categories].sort((a, b) => a.position - b.position), nominees, settings: settings[0], members, results });
+    const votes = [];
+    if (db) for (let from = 0; ; from += 1000) {
+      const { data: part, error } = await db.from('votes').select('user_id,category_id,nominee_id').range(from, from + 999);
+      if (error) throw error;
+      votes.push(...part); if (part.length < 1000) break;
+    }
+    setData({ votes, categories: [...categories].sort((a, b) => a.position - b.position), nominees, settings: settings[0], members, results });
     setMsg('');
   }
   useEffect(() => { (async () => {
@@ -25,6 +31,8 @@ export default function Admin() {
   const run = p => p.then(load).then(() => setMsg('Сохранено')).catch(e => setMsg('Ошибка: ' + e.message));
   if (!ok || !data) return <main className="admin"><p>{msg}</p><a href="/">На главную</a></main>;
   const s = data.settings, name = id => data.nominees.find(n => n.id === id)?.name;
+  const login = id => data.members.find(m => m.user_id === id)?.login || '?';
+  const shown = data.votes.map(v => ({ ...v, who: login(v.user_id) })).filter(v => (!vc || v.category_id === +vc) && v.who.toLowerCase().includes(vf.trim().toLowerCase())).sort((a, b) => a.who.localeCompare(b.who));
   return <main className="admin">
     <a href="/">← На сайт</a><h2>Кабинет</h2>{!db && <p>Демо-режим: изменения видны только в этом браузере.</p>}<p role="status">{msg}</p>
     <a className="btn" href="/show">Запустить церемонию</a><h3>Сайт</h3>
@@ -42,5 +50,10 @@ export default function Admin() {
     {!data.members.length && <p>Пока никто не зарегистрировался.</p>}
     <h3>Результаты (видишь только ты)</h3>
     {data.results.length ? data.results.map(r => <p key={r.nominee_id}>{data.categories.find(c => c.id === r.category_id)?.title}: {name(r.nominee_id)}, голосов: {r.total}</p>) : <p>Голосов пока нет или Supabase не подключён.</p>}
+    <h3>Кто за кого голосовал</h3>
+    <div className="row"><select value={vc} onChange={e => setVc(e.target.value)}><option value="">Все номинации</option>{data.categories.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}</select>
+      <input placeholder="Логин участника" value={vf} onChange={e => setVf(e.target.value)} /></div>
+    <p>Всего голосов: {data.votes.length}. Показано: {Math.min(shown.length, 400)} из {shown.length}.</p>
+    {shown.slice(0, 400).map(v => <p key={v.user_id + '-' + v.category_id}><b>{v.who}</b> · {data.categories.find(c => c.id === v.category_id)?.title}: {name(v.nominee_id)}</p>)}
   </main>;
 }

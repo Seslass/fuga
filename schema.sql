@@ -65,3 +65,4 @@ $$ select category_id,nominee_id,count(*) from votes where is_admin() group by 1
 
 create function voter_total() returns bigint language sql security definer set search_path=public as
 $$ select count(distinct user_id) from votes where is_admin() $$;
+create policy v_admin on votes for select to authenticated using (is_admin());
